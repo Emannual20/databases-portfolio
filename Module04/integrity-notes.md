@@ -118,18 +118,18 @@ In the beginning, this ran fine:
 3. Run the insert again: now fails with FOREIGN KEY constraint failed.
 
 **Result:**
-``` sqlite
+``` sql
 sqlite> INSERT INTO reading(sensor_id, ts, value, interval_s) VALUES (99,'2026-03-01 08:00:03', 40, 1);
 ```
 **Error:**
 Error near line 9: FOREIGN KEY constraint failed
-``` sqlite
+``` sql
 sqlite> INSERT INTO sensor VALUES (3,'cnc-01','temp_c','degC');
 ```
 **Error:**
 Error near line 10: UNIQUE constraint failed: sensor.machine_id, sensor.metric
 **Generted energy_j vlue for vlid row:**
-``` sqlite
+``` sql
 sqlite> SELECT reading_id, value, interval_s, energy_j FROM reading;
 ╭────────────┬───────┬────────────┬──────────╮
 │ reading_id │ value │ interval_s │ energy_j │
@@ -140,7 +140,7 @@ sqlite> SELECT reading_id, value, interval_s, energy_j FROM reading;
 
 ### Task 2: Idempotent edge ingestion with UPSET
 Defining the Natural key so SQLite knows what counts as a duplicate read:
-``` sqlite
+``` sql
 sqlite> SELECT sql FROM sqlite_master WHERE name = 'ux_reading_sensor_ts';
 ╭────────────────────────────────────────────────────────────────────╮
 │                                sql                                 │
@@ -149,7 +149,7 @@ sqlite> SELECT sql FROM sqlite_master WHERE name = 'ux_reading_sensor_ts';
 ╰────────────────────────────────────────────────────────────────────╯
 ```
 Upsert Statement:
-``` sqlite
+``` sql
 sqlite> INSERT INTO reading(sensor_id, ts, value, interval_s)
    ...> VALUES (1,'2026-03-01 08:00:00', 41.7, 1)
    ...> ON CONFLICT(sensor_id, ts) DO UPDATE SET value = excluded.value;
@@ -195,7 +195,7 @@ cmod 444 which is a linux command puts a lock on the database file, turning it t
 
 Powershell Command on windows to make database files Read-Only: Set-ItemProperty -Path Module04/edge.db -Name IsReadOnly -Value $true
 
-''' sql
+'''sql
 (databases-portfolio) PS C:\Users\gamer\databases-portfolio> sqlite3 "file:Module04/edge.db?mode=ro" "SELECT COUNT(*) FROM reading;"
 
 """mode=ro means read-only"""
