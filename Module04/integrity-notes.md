@@ -161,12 +161,12 @@ sqlite> SELECT sensor_id, ts, value, energy_j FROM reading WHERE sensor_id = 1;
 ╰───────────┴─────────────────────┴───────┴──────────╯
 ```
 <br>
-link python file here: (ingest.py)[https://github.com/Emannual20/databases-portfolio/blob/main/Module04/ingest.py] 
+Python File: [ingest.py](https://github.com/Emannual20/databases-portfolio/blob/main/Module04/ingest.py)
 
 c:/Users/gamer/databases-portfolio/Module04/ingest.py
 file rows: 5 | table rows before: 1 | after: 5 | new rows: 4
 
-**Notes: Task Assisted with Gemini, reflection points here [[Reflection 4, learning from AI](https://github.com/Emannual20/databases-portfolio/blob/main/Reflections/ref04.md#learning-to-use-ai-for-learning-instead-of-performing-the-task-for-me)**
+**Notes: Task Assisted with Gemini, reflection points here: [Reflection 4, learning from AI](https://github.com/Emannual20/databases-portfolio/blob/main/Reflections/ref04.md#learning-to-use-ai-for-learning-instead-of-performing-the-task-for-me)**
 - Collision detection (ON CONFLICT): Watches for duplicate entries matching the same (sensor_id, ts) natural key pair.
 
 - In-place resolution (DO UPDATE SET): Overwrites the existing row instead of raising a UNIQUE constraint failed error or inserting a duplicate record.
