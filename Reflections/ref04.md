@@ -16,7 +16,7 @@ biggest takeaway from Module04 was the importance of proper constraints when ins
 
 We worked well together in a more conducive environment, allowing us to clarify and discuss with one another. For example in Task A, Jo Marie asked me why we could insert unconstrained values into the table despite the declaration. I explained to him that the declaration command is only a hint but SQLite does not enforce it.
 
-Learning to use AI for learning instead of performing the task for me. 
+### Learning to use AI for learning instead of performing the task for me. 
 
 [Insert Module 4 Task 2 link here]
 In Task 2, I did not understand what UPSERT meant, Gemini Explained to me that is is the combination of UPDATE + INSERT, that my database can handle duplicate/replayed sensor readings without creating duplicate rows. 
