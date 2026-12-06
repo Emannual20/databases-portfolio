@@ -187,16 +187,15 @@ Time Penalty for ingesting 10,000 rows with and without the alarm trigger.
 ```
 Insert Python trigger bnechmark file: [benchmark.py file]
 
-
-First Result:
-``` 
+```
+**First Result:**
 Without trigger: 66.21 ms
 With trigger:    54.67 ms (+-17.4%)
 **Reson for the error:** Most likely without trigger took a longer time as it was run first, as suffered from Cold OS page cache on the first run. (disk cache pages need a warm up, the second run was faster as the disk pages already had already been allocated and cached in RAM)
 ```
 
-Actual Results:
-Insert Benchmark trigger evidence image here
+**Actual Results:**
+![Results](https://github.com/Emannual20/databases-portfolio/blob/main/Module04/pictures/Module4_Task3_Benchmarking_trigger.png)
 
 
 **Notes:**
@@ -206,49 +205,48 @@ Insert Benchmark trigger evidence image here
 
 ### Task 4: Access control without a server
 
-In SQLite, there is no GRANT to protect our data as it is a simple file running locally. 
+- In SQLite, there is no GRANT to protect our data as it is a simple file running locally. 
+- We create a view to prevent people from dumping out all the raw sensor readings, instead we let them look through a window that only shows summary information.
+- cmod 444 which is a linux command puts a lock on the database file, turning it to read-only.
+- Powershell Command on windows to make database files Read-Only: Set-ItemProperty -Path Module04/edge.db -Name IsReadOnly -Value $true
 
-We create a view to prevent people from dumping out all the raw sensor readings, instead we let them look through a window that only shows summary information.
-
-cmod 444 which is a linux command puts a lock on the database file, turning it to read-only.
-
-Powershell Command on windows to make database files Read-Only: Set-ItemProperty -Path Module04/edge.db -Name IsReadOnly -Value $true
-
-'''sql
+```sql
 (databases-portfolio) PS C:\Users\gamer\databases-portfolio> sqlite3 "file:Module04/edge.db?mode=ro" "SELECT COUNT(*) FROM reading;"
-
-"""mode=ro means read-only"""
 ╭──────────╮
 │ COUNT(*) │
 ╞══════════╡
 │    10000 │
 ╰──────────╯
-'''
+"""mode=ro means read-only"""
+```
 
 **Trying to delete a reading will throw an error**
+```sql
 (databases-portfolio) PS C:\Users\gamer\databases-portfolio> sqlite3 "file:Module04/edge.db?mode=ro" "DELETE FROM reading;"
-Error in 2nd command line argument: attempt to write a readonly database
+```
+**Error in 2nd command line argument: attempt to write a read-only database**
 
-Insert Machine Health View here: (Picture of machien ehalth view)
+**Machine Health View: ![Machine Health](https://github.com/Emannual20/databases-portfolio/blob/main/Module04/pictures/Module04_Task4_Machine_Health.png)**
 
-How would this differ with PostgrSQL Server, and why is file-permission-based control acceptale here but not for a multi-tenant web app?
+How would this differ with PostgrSQL Server, and why is file-permission-based control acceptable here but not for a multi-tenant web app?
 
-A PostgreSQL database engine manages internal authentication using SQL commands like CREATE ROLE and GRANT SELECT ON machine_health TO analyst, decoupling data permissions completely from the host operating system's file system. File-permission-based access control is acceptable for SQLite on an embedded IoT edge node because the database file runs in-process with a single application on an isolated physical device. In contrast, operating system file permissions cannot isolate individual application users sharing a multi-tenant web backend, as granting read access to the database file would expose all tenants' raw data to any system process. A server-based database uses fine-grained session authentication and Row-Level Security (RLS) to safely enforce data boundaries across thousands of concurrent web users.
+A PostgreSQL database engine manages internal authentication using SQL commands like CREATE ROLE and GRANT SELECT ON machine_health TO analyst, decoupling data permissions completely from the host operating system. File-permission-based access control is acceptable for SQLite on an embedded IoT edge node because the database file runs in-process with a single application on an isolated physical device. In contrast, operating system file permissions cannot isolate individual application users sharing a multi-tenant web backend, as granting read access to the database file would expose all tenants' raw data to any system process. A server-based database uses fine-grained session authentication and Row-Level Security (RLS) to safely enforce data boundaries across thousands of concurrent web users.
 
 ### Task 5: 
 
-Insert file link for phantom alarm test: (file link here)
+**File for phantom alarm test: [phantom_alarm_triggers.sql](https://github.com/Emannual20/databases-portfolio/blob/main/Module04/phantom_alarm_trigger.sql)**
 
 sqlite3 Module04/edge.db ".read Module04/phantom_alarm_trigger.sql"
 
-Error triggered the alarm:
+**Error triggered the alarm:**
+```sql
 (databases-portfolio) PS C:\Users\gamer\databases-portfolio> sqlite3 Module04/edge.db ".read Module04/phantom_alarm_trigger.sql"
 Error near line 58 of Module04/phantom_alarm_trigger.sql: CHECK constraint failed: value >= -273.15 AND value <= 5000
+```
+**But when printing the alarms, no new alarm was added**
 
-But when printing the alarms, no new alarm was added
+- When `trg_vib_alarm` is defined as `BEFORE INSERT`, attempting to insert an invalid value (`value = 9000`, failing `CHECK <= 5000`) causes SQLite to execute the trigger write first, followed by a constraint failure on `reading`. 
 
-When `trg_vib_alarm` is defined as `BEFORE INSERT`, attempting to insert an invalid value (`value = 9000`, failing `CHECK <= 5000`) causes SQLite to execute the trigger write first, followed by a constraint failure on `reading`. 
-
-Because SQLite enforces statement-level atomicity, the constraint error triggers an `ABORT` that rolls back the entire statement—discarding the trigger's write to `alarm`. Consequently, no alarm row is saved for the failed insertion attempt.
+- Because SQLite enforces statement-level atomicity, the constraint error triggers an `ABORT` that rolls back the entire statement—discarding the trigger's write to `alarm`. Consequently, no alarm row is saved for the failed insertion attempt.
 
 **Conclusion:** `AFTER INSERT` is the correct default for audit logs and alarms because it guarantees that side-effect records are only created for rows that pass all domain constraints and successfully persist to storage.
