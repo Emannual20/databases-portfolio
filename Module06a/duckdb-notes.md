@@ -8,10 +8,7 @@
 > Good for Column-Oriented operation, in our example it reads only the 3 needed columns, skips irrelevant date blocks, and aggregates in parallel without locking the factory's live SQLite file.
 > DuckDB can be slow when adding a new row as it means opening each column to add a new row in each, which is slow for day-to-day recording.
 
-
-- **Task 1 — Build and convert:** capture the dataset validation output from `prepare.py` and `to_parquet.py`.
-  - [SCREENSHOT PLACEHOLDER: upload `task-1-build-and-convert.png` here]
-
+### Task 1 — Build and convert: Capture the dataset validation output from `prepare.py` and `to_parquet.py`.
 **Disucssion in POD:**
 1. Why is the row count exactly 10 X 200,000 = 2,000,000?
 
@@ -26,7 +23,7 @@ SQL has no matcing rule, pairing each row of data with a number between 0 to 9, 
 As every month has different sizes (e.g. January 31 days, February 28/29 days) Sending `+1 month` would not have matching quarter sizes (One quarter would have 90 days while the other would have 92 days)
 
 
-- **Task 2 — Converting to Parquet
+### Task 2 — Converting to Parquet
 **Verification Check:**
 ``` sql
 uv run python -c "import sqlite3; c=sqlite3.connect('Module06a/history.db'); print(c.execute('SELECT COUNT(*), ROUND(SUM(part_price), 2) FROM report_history').fetchone())"bases-portfolio> 
@@ -34,15 +31,15 @@ uv run python -c "import sqlite3; c=sqlite3.connect('Module06a/history.db'); pri
 ```
 [Insert image here](parquet and sqlite row comparison)
 
-- **Task 3 — The race
+### Task 3 — The race
 
 
 
 
-- **Task 4 — Find the transactional boundary:** capture the SQLite/DuckDB workload measurements from `boundary.py`.
+### Task 4 — Find the transactional boundary:** capture the SQLite/DuckDB workload measurements from `boundary.py`.
   - [SCREENSHOT PLACEHOLDER: upload `task-4-transactional-boundary.png` here]
 
-- **Task 5 — Placement decision:** this is a written decision and discussion evidence, not a required terminal screenshot. Add your completed decision and actual peer/pod discussion below.
+### Task 5 — Placement decision:** this is a written decision and discussion evidence, not a required terminal screenshot. Add your completed decision and actual peer/pod discussion below.
 
 - Dashboard: `[generated median, spread, speedup]`
 - Monthly: `[generated median, spread, speedup]`
