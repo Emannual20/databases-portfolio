@@ -1,7 +1,6 @@
-Pod Study: Integrity Has Layers
+### Pod Study: Integrity Has Layers
 
-Integrity Layers
-
+Integrity Layers:
 | Layer | Question it answers | SQL mechanism |
 |---|---|---|
 | **Entity integrity** | Is every row identifiable and complete? | `PRIMARY KEY`, `NOT NULL`, `UNIQUE` |
@@ -13,13 +12,14 @@ Integrity Layers
 
 With an unconstrained table, the table accepts anything The declaration in the "create table" command is only a hint, but SQLite does not enforce it.
 
-Self added insert: sqlite> INSERT INTO t VALUES (0,'sensor','9000'); 
+Self added insert: 
 
+``` sqlite
+sqlite> INSERT INTO t VALUES (0,'sensor','9000'); 
 sensor_id = 0
 value = 9000 (string)
-
-Table Output:
-
+```
+**Table Output:**
 | sensor_id | metric | value |
 |---|---|---|
 | 1 | temp_c | 9000.0 |
@@ -27,6 +27,7 @@ Table Output:
 | 2 | bogus | -500.0 │
 | 0 | sesnor | 9000.0 │
 
+``` sqlite
 CREATE TABLE t2 (
   reading_id INTEGER PRIMARY KEY,
   # We select the data type we want for that attrbute, followed  the rule it has to follow (e.g. PRIMARY KEY)
@@ -36,43 +37,44 @@ CREATE TABLE t2 (
   # CHECK sures values makes sense (allowed list/range)
   value      REAL    NOT NULL CHECK (value BETWEEN -273.15 AND 5000)
 ) STRICT; # stops words from going into the numbers column
-
+```
 Our original INSERT command no longer works:
+``` sqlite
 sqlite> INSERT INTO t2 VALUES (1,'temp_c',9000), (1,'temp_c','hot'), (2,'bogus',-500);
 Parse error near line 11: table t2 has 4 columns but 3 values were supplied
-
-test command: 
+```
+Test command: 
+``` sqlite
 sqlite> INSERT INTO t2(sensor_id, metric, value) VALUES (1, 'temp_c', 9000);
-
+```
 Error called out:
 Error near line 1: CHECK constraint failed: value BETWEEN -273.15 AND 5000
 
 Command that fulfills all rules:
+``` sqlite
 sqlite> INSERT INTO t2(sensor_id, metric, value) VALUES (1, 'temp_c', 90); 
-
+```
 Resulting table out:
+``` sqlite
 sqlite> SELECT * FROM t2;
-
+```
 | reading_id | sensor_id | metric | value |
 |---|---|---|---|
 | 1 | 1 | temp_c | 90.0 |
 
-### Task B
-
-## Task B: sharing with another pod
+### Task B: sharing with another pod
 
 **Most surprising thing an unconstrained table accepted (our pod):**
 The word 'hot' went into a REAL column with no error, and typeof() showed it
-was stored as text. SQLite only *tries* to convert values to the declared type:
+was stored as text. SQLite only tries to convert values to the declared type:
 '7' becomes the integer 7, but 'abc' is kept as text. The declared type is a hint,
 not a rule.
 
-**Hardest constraint to get right:** CHECK with NULL.
-
-A column with CHECK (value BETWEEN -273.15 AND 5000) still accepts NULL, because
+**Hardest constraint to get right:**
+- A column with CHECK (value BETWEEN -273.15 AND 5000) still accepts NULL, because
 the check only rejects rows where the condition is false, and a comparison with
 NULL is "unknown". The fix is to add NOT NULL.
-Runners-up: UNIQUE (sensor_id, metric) accepted two rows with sensor_id NULL,
+- UNIQUE (sensor_id, metric) accepted two rows with sensor_id NULL,
 because NULLs count as distinct; and STRICT accepted the text '1.0' in an INTEGER
 column by converting it, while rejecting 1.5.
 
@@ -89,12 +91,10 @@ column by converting it, while rejecting 1.5.
 - Is it acceptable that STRICT converts '1.0' to 1 for an INTEGER column?
 
 
-### Task 1: 
-
+### Task 1: Prove the constraint work
 ``` sqlite
 sqlite> INSERT INTO reading(sensor_id, ts, value, interval_s) VALUES (1,'2026-03-01 08:00:01', 9000, 1);
 ```
-
 **Error:**
 Error near line 3: CHECK constraint failed: value >= -273.15 AND value <= 5000
 
@@ -107,7 +107,6 @@ Error near line 4: cannot store TEXT value in REAL column reading.value
 ``` sqlite
 sqlite> INSERT INTO reading(sensor_id, ts, value, interval_s) VALUES (99,'2026-03-01 08:00:03', 40, 1);
 ```
-
 **Initial Observation:**
 In the beginning, this ran fine:
 1. A foreign key in the schema isn’t enforced until each connection turns it on. SQLite checks REFERENCES rules only after PRAGMA foreign_keys = ON;, and the setting resets to off every time you open a new shell, so your insert for sensor 99 was silently accepted.
@@ -122,17 +121,13 @@ In the beginning, this ran fine:
 ``` sqlite
 sqlite> INSERT INTO reading(sensor_id, ts, value, interval_s) VALUES (99,'2026-03-01 08:00:03', 40, 1);
 ```
-
 **Error:**
 Error near line 9: FOREIGN KEY constraint failed
-
 ``` sqlite
 sqlite> INSERT INTO sensor VALUES (3,'cnc-01','temp_c','degC');
 ```
-
 **Error:**
 Error near line 10: UNIQUE constraint failed: sensor.machine_id, sensor.metric
-
 **Generted energy_j vlue for vlid row:**
 ``` sqlite
 sqlite> SELECT reading_id, value, interval_s, energy_j FROM reading;
@@ -144,34 +139,34 @@ sqlite> SELECT reading_id, value, interval_s, energy_j FROM reading;
 ```
 
 ### Task 2: Idempotent edge ingestion with UPSET
-
+Defining the Natural key so SQLite knows what counts as a duplicate read:
+``` sqlite
 sqlite> SELECT sql FROM sqlite_master WHERE name = 'ux_reading_sensor_ts';
-Defining the Natural ey so SQLite knows what counts as a duplicate read:
 ╭────────────────────────────────────────────────────────────────────╮
 │                                sql                                 │
 ╞════════════════════════════════════════════════════════════════════╡
 │ CREATE UNIQUE INDEX ux_reading_sensor_ts ON reading(sensor_id, ts) │
 ╰────────────────────────────────────────────────────────────────────╯
-
+```
 Upsert Statement:
+``` sqlite
 sqlite> INSERT INTO reading(sensor_id, ts, value, interval_s)
    ...> VALUES (1,'2026-03-01 08:00:00', 41.7, 1)
    ...> ON CONFLICT(sensor_id, ts) DO UPDATE SET value = excluded.value;
-
 sqlite> SELECT sensor_id, ts, value, energy_j FROM reading WHERE sensor_id = 1;
 ╭───────────┬─────────────────────┬───────┬──────────╮
 │ sensor_id │         ts          │ value │ energy_j │
 ╞═══════════╪═════════════════════╪═══════╪══════════╡
 │         1 │ 2026-03-01 08:00:00 │  41.7 │     41.7 │
 ╰───────────┴─────────────────────┴───────┴──────────╯
-
+```
 <br>
-link python file here: 
+link python file here: (ingest.py)[https://github.com/Emannual20/databases-portfolio/blob/main/Module04/ingest.py] 
 
 c:/Users/gamer/databases-portfolio/Module04/ingest.py
 file rows: 5 | table rows before: 1 | after: 5 | new rows: 4
 
-**Notes: Task Assisted with Gemini, reflectin points here [insert reflection link here]**
+**Notes: Task Assisted with Gemini, reflection points here [[Reflection 4, learning from AI](https://github.com/Emannual20/databases-portfolio/blob/main/Reflections/ref04.md#learning-to-use-ai-for-learning-instead-of-performing-the-task-for-me)**
 - Collision detection (ON CONFLICT): Watches for duplicate entries matching the same (sensor_id, ts) natural key pair.
 
 - In-place resolution (DO UPDATE SET): Overwrites the existing row instead of raising a UNIQUE constraint failed error or inserting a duplicate record.
