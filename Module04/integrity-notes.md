@@ -52,11 +52,10 @@ sqlite> INSERT INTO t2(sensor_id, metric, value) VALUES (1, 'temp_c', 90);
 
 Resulting table out:
 sqlite> SELECT * FROM t2;
-╭────────────┬───────────┬────────┬───────╮
-│ reading_id │ sensor_id │ metric │ value │
-╞════════════╪═══════════╪════════╪═══════╡
-│          1 │         1 │ temp_c │  90.0 │
-╰────────────┴───────────┴────────┴───────╯
+
+| reading_id | sensor_id | metric | value |
+|---|---|---|---|
+| 1 | 1 | temp_c | 90.0 |
 
 ### Task B
 
