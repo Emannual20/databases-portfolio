@@ -160,9 +160,9 @@ sqlite> SELECT sensor_id, ts, value, energy_j FROM reading WHERE sensor_id = 1;
 │         1 │ 2026-03-01 08:00:00 │  41.7 │     41.7 │
 ╰───────────┴─────────────────────┴───────┴──────────╯
 ```
-<br>
-Python File: [ingest.py](https://github.com/Emannual20/databases-portfolio/blob/main/Module04/ingest.py)
+**Python File: [ingest.py](https://github.com/Emannual20/databases-portfolio/blob/main/Module04/ingest.py)**
 
+**Row Count:**
 c:/Users/gamer/databases-portfolio/Module04/ingest.py
 file rows: 5 | table rows before: 1 | after: 5 | new rows: 4
 
@@ -175,15 +175,21 @@ file rows: 5 | table rows before: 1 | after: 5 | new rows: 4
 
 
 ### Task 3: Triggers for alarms and audit
-Trigger File: Insert trigger file here
 
-Insert Image of output here:
+**Trigger File: [trigger.sql](https://github.com/Emannual20/databases-portfolio/blob/main/Module04/triggers.sql)**
+
 **Output:**
+![Output_image](https://github.com/Emannual20/databases-portfolio/blob/main/Module04/pictures/Module04_Task3_Output.png)
 
-What is a trigger: A rule that fires itself based on the table, can have conditions that are optional.
+**Trigger Cost:**
+```
+Time Penalty for ingesting 10,000 rows with and without the alarm trigger.
+```
 
-When it fires	AFTER INSERT ON reading (alarm) and AFTER UPDATE OF value ON reading (audit)
-A condition (optional)	WHEN NEW.value > 2.0 AND ...is vib_rms
+**Notes:**
+- What is a trigger: A rule that fires itself based on the table, can have conditions that are optional.
+- When it fires	AFTER INSERT ON reading (alarm) and AFTER UPDATE OF value ON reading (audit)
+- A condition (optional)	WHEN NEW.value > 2.0 AND ...is vib_rms
 
 ### Task 4: Access control without a server
 
