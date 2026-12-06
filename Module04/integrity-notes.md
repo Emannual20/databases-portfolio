@@ -19,14 +19,13 @@ sensor_id = 0
 value = 9000 (string)
 
 Table Output:
-╭───────────┬────────┬────────╮
-│ sensor_id │ metric │ value  │
-╞═══════════╪════════╪════════╡
-│         1 │ temp_c │ 9000.0 │
-│         1 │ temp_c │ hot    │
-│         2 │ bogus  │ -500.0 │
-│         0 │ sensor │ 9000.0 │
-╰───────────┴────────┴────────╯
+
+| sensor_id | metric | value |
+|---|---|---|
+| 1 | temp_c | 9000.0 |
+| 1 | temp_c | hot |
+| 2 | bogus | -500.0 │
+| 0 | sesnor | 9000.0 │
 
 CREATE TABLE t2 (
   reading_id INTEGER PRIMARY KEY,
