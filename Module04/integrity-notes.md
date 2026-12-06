@@ -185,6 +185,19 @@ file rows: 5 | table rows before: 1 | after: 5 | new rows: 4
 ```
 Time Penalty for ingesting 10,000 rows with and without the alarm trigger.
 ```
+Insert Python trigger bnechmark file: [benchmark.py file]
+
+
+First Result:
+``` 
+Without trigger: 66.21 ms
+With trigger:    54.67 ms (+-17.4%)
+**Reson for the error:** Most likely without trigger took a longer time as it was run first, as suffered from Cold OS page cache on the first run. (disk cache pages need a warm up, the second run was faster as the disk pages already had already been allocated and cached in RAM)
+```
+
+Actual Results:
+Insert Benchmark trigger evidence image here
+
 
 **Notes:**
 - What is a trigger: A rule that fires itself based on the table, can have conditions that are optional.
