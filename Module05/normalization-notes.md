@@ -13,7 +13,7 @@ Candidate Key: Minimal set of attributes to determine the full details.
 > job_id is not enough information as one job can have multiple parts. Instead we pair (job_id, part_no) a unique combination.
 
 **Group Member Discussion:**
-> Isa explained normalization, denormalization, and indexing. (Classroom discussion; no separate evidence file was present in this repository.)
+> Isa explained normalization, denormalization, and indexing.
 
 # Table of Assumptions & Observations
 | Functional dependency | Assumptions | Reason |
@@ -95,7 +95,7 @@ Normalized Query: Like reading 4 small books to answer a question. Takes less ro
 
 Denormalized Query: One huge master book wiht every detail repeated on every page. Takes up more space but only opens one book.
 
-Warm Cache: Always run untimed test queiries before measuring speed, as comparing Cold vs warm metrics distorts the benchmark.
+Warm Cache: Always run untimed test queries before measuring speed, as comparing Cold vs warm metrics distorts the benchmark.
 
 Query A (4-way normalized join) ran in 0.570s, beating Query B (denormalized single table) at 0.683s.
 

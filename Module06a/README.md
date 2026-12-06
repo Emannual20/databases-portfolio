@@ -2,7 +2,7 @@
 
 ## 🎯 Learning Goals
 
-This module explores analytical engines and moving a workload to the right engine. By the end, I can:
+This module explores analytical engines and moving a workload to the right engine.
 
 ### Learning Goal 1
 Move a table out of SQLite into **Parquet** reproducibly, from a script.
