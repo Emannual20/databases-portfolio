@@ -1,8 +1,8 @@
 """Replay-safe ingestion: load a CSV of readings into edge.db with UPSERT.
 
-Run twice on the same file -- the row count must not change the second time.
+Run twice on the same file -- the row count should not change the second time.
 
-    uv run python Module04/ingest.py                 # uses readings_batch.csv
+    uv run python Module04/ingest.py
     uv run python Module04/ingest.py other_file.csv
 """
 import csv

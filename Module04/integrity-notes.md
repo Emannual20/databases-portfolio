@@ -70,7 +70,7 @@ was stored as text. SQLite only *tries* to convert values to the declared type:
 not a rule.
 
 **Hardest constraint to get right:** CHECK with NULL.
-[Replace this if your pod found a different one hardest.]
+
 A column with CHECK (value BETWEEN -273.15 AND 5000) still accepts NULL, because
 the check only rejects rows where the condition is false, and a comparison with
 NULL is "unknown". The fix is to add NOT NULL.
@@ -86,23 +86,30 @@ column by converting it, while rejecting 1.5.
 - UNIQUE does not treat NULLs as duplicates.
 - A range check blocks the impossible, not the implausible: 4999 °C still passes.
 
-**Unresolved:**
+#sql-questions
 - Should plausible ranges be set per metric, with a CHECK using CASE or a trigger?
 - Is it acceptable that STRICT converts '1.0' to 1 for an INTEGER column?
 
 
 ### Task 1: 
 
+``` sqlite
 sqlite> INSERT INTO reading(sensor_id, ts, value, interval_s) VALUES (1,'2026-03-01 08:00:01', 9000, 1);
+```
 
 **Error:**
 Error near line 3: CHECK constraint failed: value >= -273.15 AND value <= 5000
 
+``` sqlite
 sqlite> INSERT INTO reading(sensor_id, ts, value, interval_s) VALUES (1,'2026-03-01 08:00:02', 'hot', 1);
+```
 **Error:**
 Error near line 4: cannot store TEXT value in REAL column reading.value
 
+``` sqlite
 sqlite> INSERT INTO reading(sensor_id, ts, value, interval_s) VALUES (99,'2026-03-01 08:00:03', 40, 1);
+```
+
 **Initial Observation:**
 In the beginning, this ran fine:
 1. A foreign key in the schema isn’t enforced until each connection turns it on. SQLite checks REFERENCES rules only after PRAGMA foreign_keys = ON;, and the setting resets to off every time you open a new shell, so your insert for sensor 99 was silently accepted.
@@ -114,33 +121,45 @@ In the beginning, this ran fine:
 3. Run the insert again: now fails with FOREIGN KEY constraint failed.
 
 **Result:**
+``` sqlite
 sqlite> INSERT INTO reading(sensor_id, ts, value, interval_s) VALUES (99,'2026-03-01 08:00:03', 40, 1);
+```
+
 **Error:**
 Error near line 9: FOREIGN KEY constraint failed
 
+``` sqlite
 sqlite> INSERT INTO sensor VALUES (3,'cnc-01','temp_c','degC');
+```
+
 **Error:**
 Error near line 10: UNIQUE constraint failed: sensor.machine_id, sensor.metric
 
 **Generted energy_j vlue for vlid row:**
+``` sqlite
 sqlite> SELECT reading_id, value, interval_s, energy_j FROM reading;
 ╭────────────┬───────┬────────────┬──────────╮
 │ reading_id │ value │ interval_s │ energy_j │
 ╞════════════╪═══════╪════════════╪══════════╡
 │          1 │  41.5 │          1 │     41.5 │
 ╰────────────┴───────┴────────────┴──────────╯
+```
 
 ### Task 2: Idempotent edge ingestion with UPSET
 
 sqlite> SELECT sql FROM sqlite_master WHERE name = 'ux_reading_sensor_ts';
+Defining the Natural ey so SQLite knows what counts as a duplicate read:
 ╭────────────────────────────────────────────────────────────────────╮
 │                                sql                                 │
 ╞════════════════════════════════════════════════════════════════════╡
 │ CREATE UNIQUE INDEX ux_reading_sensor_ts ON reading(sensor_id, ts) │
 ╰────────────────────────────────────────────────────────────────────╯
+
+Upsert Statement:
 sqlite> INSERT INTO reading(sensor_id, ts, value, interval_s)
    ...> VALUES (1,'2026-03-01 08:00:00', 41.7, 1)
    ...> ON CONFLICT(sensor_id, ts) DO UPDATE SET value = excluded.value;
+
 sqlite> SELECT sensor_id, ts, value, energy_j FROM reading WHERE sensor_id = 1;
 ╭───────────┬─────────────────────┬───────┬──────────╮
 │ sensor_id │         ts          │ value │ energy_j │
@@ -151,8 +170,16 @@ sqlite> SELECT sensor_id, ts, value, energy_j FROM reading WHERE sensor_id = 1;
 <br>
 link python file here: 
 
-o> & c:\Users\gamer\databases-portfolio\.venv\Scripts\python.exe c:/Users/gamer/databases-portfolio/Module04/ingest.py
+c:/Users/gamer/databases-portfolio/Module04/ingest.py
 file rows: 5 | table rows before: 1 | after: 5 | new rows: 4
+
+**Notes: Task Assisted with Gemini, reflectin points here [insert reflection link here]**
+- Collision detection (ON CONFLICT): Watches for duplicate entries matching the same (sensor_id, ts) natural key pair.
+
+- In-place resolution (DO UPDATE SET): Overwrites the existing row instead of raising a UNIQUE constraint failed error or inserting a duplicate record.
+
+- Incoming value reference (excluded.value): Pulls the new value from the rejected VALUES payload to replace the stale value in the table.
+
 
 ### Task 3: Triggers for alarms and audit
 Trigger File: Insert trigger file here

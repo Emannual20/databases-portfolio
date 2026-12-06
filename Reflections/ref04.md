@@ -16,6 +16,13 @@ biggest takeaway from Module04 was the importance of proper constraints when ins
 
 We worked well together in a more conducive environment, allowing us to clarify and discuss with one another. For example in Task A, Jo Marie asked me why we could insert unconstrained values into the table despite the declaration. I explained to him that the declaration command is only a hint but SQLite does not enforce it.
 
+Learning to use AI for learning instead of performing the task for me. 
+
+[Insert Module 4 Task 2 link here]
+In Task 2, I did not understand what UPSERT meant, Gemini Explained to me that is is the combination of UPDATE + INSERT, that my database can handle duplicate/replayed sensor readings without creating duplicate rows. 
+
+By using ON_CONFLICT, it watches for collision on the exact sensor and timestamp pair. UPDATE stops it from failing with `UNIQUE contraint failed` error, or inserting a second row. Instead it updates the exisiting row in place. excluded.value refers ot the new incoming value from `VALUES` that triggered the conflict, overwriting the old value.
+
 **What was difficult, where did you struggle?**
 
 The biggest difficulty I faced was trying to break the alarm system, even with the assistance of Gemini, we discovered that SQLite enforces statement-level atomicity, the constraint error triggers an `ABORT` that rolls back the entire statement—discarding the trigger's write to `alarm`. Consequently, no alarm row is saved for the failed insertion attempt.
