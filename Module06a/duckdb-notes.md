@@ -33,8 +33,38 @@ uv run python -c "import sqlite3; c=sqlite3.connect('Module06a/history.db'); pri
 
 ### Task 3 — The race
 
+Python Script: [insert python file here](python file link)
 
+Result:
+``` sql
+dashboard  sqlite  8779.4 ms [7217.1-9052.5]   duckdb   44.6 ms [42.4-64.6]    196.6x
+monthly    sqlite  3300.6 ms [2647.1-3655.3]   duckdb   40.2 ms [32.2-70.9]     82.2x
+```
 
+Pod Discussion: (with Elijh's group )[insert Elijh's prt here]
+
+1. Was the speedup ratio what you predicted? Why is there a massive gap?
+
+We predicted it to speed up by 8 times, s my cpu hs 8 cores, compred t oSLIte wchih only utlizes  core. We ssume both engines scn the sme mount ofdt, nd we ssumed speed scles with CPU core count.
+
+Due to column pruning, where DuckDB only reas the needed columns from compressed Paruet insted of full SQlite rows. The row skipping and vectorzied group skipping by Paquet metadata statsitics also contributed to the large increase in speed.
+
+2. Why is the monthly ratio lower than dashboard (and what happens with date_trunc)?
+In MONTHLY, strftime(done_on, '%Y-%m') formats a date string on every single one of the 2,000,000 rows.
+
+Because DuckDB's Parquet scan is already down to ~5–10 ms, string formatting (strftime) becomes the new CPU bottleneck—shrinking the relative speedup ratio compared to dashboard.
+
+Testing date_trunc('month', done_on): Replacing strftime(done_on, '%Y-%m') with date_trunc('month', done_on) in DuckDB avoids string allocation/formatting and operates purely on integer date arithmetic, cutting DuckDB's monthly runtime roughly in half and widening its lead over SQLite again.
+
+3. What would make SQLite win this race?
+Selective point lookups backed by a B-tree index: If you create an index on job_id or done_on in SQLite (CREATE INDEX idx_done_on ON report_history(done_on);) and filter down to a tiny slice—such as a single job (WHERE job_id = 1042) or one day (WHERE done_on = '2026-02-14')—SQLite jumps straight to those few rows in under 1 ms via B-tree traversal.
+
+DuckDB querying a Parquet file has to open Parquet file metadata/footers and scan row groups, adding fixed startup overhead (~3–10 ms) that loses to an indexed SQLite lookup when only a handful of rows match.
+
+4. Why does the first run differ from subsequent runs?
+OS page cache & engine buffer warm-up: On the very first execution (even within a script), pages from history.db and report_history.parquet must be faulted from SSD/disk into OS RAM, and DuckDB initializes its thread pool and Parquet metadata cache.
+
+Subsequent interleaved runs hit warm RAM pages, eliminating disk I/O latency—which is why race.py discards an untimed warm-up pass and takes the median across odd interleaved runs to filter out background OS jitter.
 
 ### Task 4 — Find the transactional boundary:** capture the SQLite/DuckDB workload measurements from `boundary.py`.
   - [SCREENSHOT PLACEHOLDER: upload `task-4-transactional-boundary.png` here]
