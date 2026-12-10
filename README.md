@@ -1,8 +1,8 @@
 ## Sebastian's Databases Portfolio
 
-*Author:* <Sebastian Soon>
-**Hochschule Bielefeld (HSBI)**  
-**Program:** Mechatronics & Automtion
+**Author: Sebastian Soon**
+**University: Hochschule Bielefeld (HSBI)**  
+**Program: Mechatronics & Automtion**
 
 ## About this portfolio
 Documents my progress of lerning SQL through this Databases Course
