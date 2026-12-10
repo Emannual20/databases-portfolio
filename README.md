@@ -1,4 +1,4 @@
-## Sebastian's Databases Portfolio
+﻿## Sebastian's Databases Portfolio
 
 **Author: Sebastian Soon**
 **University: Hochschule Bielefeld (HSBI)**  
@@ -23,17 +23,14 @@ My personal profile and expectations, you can find [here](Module01/README.md#tas
 
 ## Table of Contents
 
-- [Module 1: IoT Introduction](Module01/README.md), 
-  [Reflection 1](Reflections/ref01.md)
-- [Module 2: Hardware and Basic Electronics](Module02/README.md),
-  [Reflection 2](Reflections/ref02.md)
-- [Module 3: IoT Introduction](Module01/README.md), 
-  [Reflection 3](Reflections/ref01.md)
-- [Module 4: Hardware and Basic Electronics](Module02/README.md),
-  [Reflection 4](Reflections/ref02.md)
-- ...
-
-
+- [Module 1: Introduction & Local-First Foundations](Module01/README.md) · [Reflection 1](Reflections/ref01.md)
+- [Module 2: Data Contracts & Reading Legacy Schemas](Module02/README.md) · [Reflection 2](Reflections/ref02.md)
+- [Module 3: LLM-Assisted SQL & Query Profiling](Module03/README.md) · [Reflection 3](Reflections/ref03.md)
+- [Module 4: Data Integrity, Constraints & Edge Triggers](Module04/README.md) · [Reflection 4](Reflections/ref04.md)
+- [Module 5: Normalization vs. Denormalization](Module05/README.md) · [Reflection 5](Reflections/ref05.md)
+- [Module 6a: The Analytical Engine](Module06a/README.md) · [Reflection 6a](Reflections/ref06.md)
+- [Module 6b: Polyglot Persistence & the Decision](Module06b/README.md) · [Reflection 6b](Reflections/ref07.md)
+- [Reflection 8](Reflections/ref08.md)
 ## Miscellanious
 > Resources:
 > - A nice markdown cheatsheet: https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet
@@ -41,5 +38,6 @@ My personal profile and expectations, you can find [here](Module01/README.md#tas
 > - Slightly longer git-intro tutorial video: https://youtu.be/8Dd7KRpKeaE
 > - If you want to take a class on git and even potentially get certified:
 >   https://education.github.com/experiences/foundations_certificate
+
 
 
