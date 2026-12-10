@@ -2,8 +2,6 @@
 
 **Session date:** [11/11/2026]
 
-# Reflection 4 in Module 4
-
 ### Key Take-Away & Advice
 
 - Database integrity must be enforced inside the schema itself across all three layers—Entity, Referential, and Semantic—rather than relying solely on application code. Combining `STRICT` tables, `CHECK` constraints, generated columns (`energy_j`), and `AFTER` triggers ensures invalid sensor data is caught at the storage boundary.

@@ -4,17 +4,17 @@
 
 **What is your take-away, what do you want to remember, what would be your advice? Take-away can be small summary, but better outstanding points.**
 
-From this POD discussion, I understod how functionl dependencies work, s well s understnding the use of cndidte ey. I also understood normalized vs denomralized query.
-- Denormalized Query is a large book with eevery detail repeated on every page, taking up more space but contained only in one boo
+From this POD discussion, I understod how functionl dependencies work, as well ss understnding the use of cndidte ey. I also understood normalized vs denomralized query.
+- Denormalized Query is a large book with eevery detail repeated on every page, taking up more space but contained only in one book
 - Normalized Query is splitting it into smallerbooks, taking less storage but wasting time to match the ID's
 
 **What was good?**
 
-During our discussion, at frist I thoght the assumptions for domain gaurantees were definite on my side, but i realsied that there were big differences between my POD mates and I. For exampl,e Isa had actually ideintified a new row, creating a relationship betwen job_id and done_on, matching the job id and the date it was perfromed, which is a domain gauranteed functionl dependency as every job must have been completed on a certai n date.  
+During our discussion, at first I thoght the assumptions for domain gaurantees were definite on my side, but i realised that there were big differences between my POD mates and I. For exampl,e Isa had actually ideintified a new row, creating a relationship betwen job_id and done_on, matching the job id and the date it was perfromed, which is a domain gauranteed functionl dependency as every job must have been completed on a certai n date.  
 
 **What was difficult, where did you struggle?**
 
-
+The tasks where I faced difficulty was 
 
 > **Difficulties Faced :**
 
