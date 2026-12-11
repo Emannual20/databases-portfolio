@@ -1,9 +1,11 @@
 # JSON experiment
 
-Run `python Module06b/json_bench.py` (or the command in [README](README.md)). The script recreates its derived `polyglot.db`, inserts the three course devices, and produces the actual JSON extraction/operator examples, `json_each` rows, expression-index plans, equivalence check, and invalid-JSON rejection evidence under `results/`.
+Run `python Module06b/json_bench.py`. The script recreates `polyglot.db`, queries three sample devices using `json_extract`, `->>`, and `json_each`, creates an expression index, compares query plans, and verifies that invalid JSON is rejected.
 
-The intended result is that the query written with the exact indexed `json_extract(meta, '$.vendor')` expression can use `ix_device_vendor`. The `->>` spelling is a different expression to the planner unless SQLite can prove equivalence; inspect the captured plans rather than assuming. The test fails if the indexed expression does not use the index or if the query results differ.
+On SQLite 3.53.1, both forms return the Fanuc device. The query written with the indexed `json_extract(meta, '$.vendor')` expression uses `SEARCH device USING INDEX ix_device_vendor (<expr>=?)`. The shorthand `meta ->> 'vendor'` plan scans the table. The indexed expression also reports a temporary B-tree for ordering. SQLite's planner matches the query expression against the indexed expression and does not necessarily treat alternate syntax as the same indexed expression.
 
-Current execution results: `[generated in results/json-experiment.json; summarize after running]`
+Evidence: [`results/json-experiment.json`](results/json-experiment.json) and [`results/json-query-plans.txt`](results/json-query-plans.txt).
 
-Personal/pod explanation: [STUDENT INPUT REQUIRED: Explain in your own words why expression spelling affects index use and what your pod noticed.]
+## Personal peer-review guide
+
+I would explain that JSON is flexible but still has a schema contract: `json_valid` checks the document and a known hot path can have an expression index. A likely point of confusion is assuming that equivalent-looking SQL must use the same index. I would ask a reviewer to check the actual plan and result rows, and to consider which vendor fields should become ordinary typed columns. This is a guide to prepare the discussion, not a transcript of peer feedback.

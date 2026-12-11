@@ -1,77 +1,45 @@
 # Module 6a — The Analytical Engine (DuckDB)
 
-- Previously, we used SQLite, which stores columns of records continuously. Running 2 million rows forces SQLite to read entire wors from the disk. 
-> Great for finding information about an entire row as the whole ine sits together in one spot. 
-> Bad for our example, SQLite stores data row-by-row on 4 KB disk pages, it has to pull 2,000,000 complete rows—including bulky text strings like site, technician to memory just to extract the prices and dates. SQLite also only allows one writer at a time, new data logging has to wait, resulting in the delay.
+## Task 1 — Build and convert
 
-- Shifting to Columnar (Parquet + DuckDB), we store the same columns together with per-block compression and metadata statistics. DuckDB reads only the needed columns and skps irrelevant row groups.
-> Good for Column-Oriented operation, in our example it reads only the 3 needed columns, skips irrelevant date blocks, and aggregates in parallel without locking the factory's live SQLite file.
-> DuckDB can be slow when adding a new row as it means opening each column to add a new row in each, which is slow for day-to-day recording.
+`prepare.py` creates ten copies of the 200,000-row Module 5 report, offset by 91 days each: 2,000,000 rows total. A 91-day shift is thirteen complete weeks, so the weekday pattern is preserved. `to_parquet.py` expands the same base data and validates the analytical copy before benchmarking.
 
-### Task 1 — Build and convert: Capture the dataset validation output from `prepare.py` and `to_parquet.py`.
-**Disucssion in POD:**
-1. Why is the row count exactly 10 X 200,000 = 2,000,000?
+The validation reports 2,000,000 rows and a total `part_price` of 21,000,000.00. The SQLite history database is about 13.8 MB and the Parquet file about 1.6 MB on this run. Matching row counts and totals help establish that the comparison is meaningful; the conversion script also checks dates and selected query results.
 
-SQL has no matcing rule, pairing each row of data with a number between 0 to 9, utilizing Cartesian product or `CROSS JOIN`. Each `k` value tells SQL to jump the date forward by `k` quarters. This turns our one dataset of 200,000 rows into 10 quarters of history.
+## Task 2 — The race
 
-2. What happens if you shift by 90 days instead of 91?
+The scripts warmed each engine and interleaved five runs. These are the medians on this Windows 11 / Python 3.14.8 / DuckDB 1.5.6 machine; brackets show the min–max spread.
 
-91 = 13 X 7, which is the eact multplie of 7 days for 13 full weeks. Shifting by 91 keeps every Monday job on a Monday and every weekend dip on a weekend accross all 10 quarter. Shifting by 90 shifts every date backward by 1 day of the week in each quarter, messing up the weekly pattern.
+| Query | SQLite median (spread) | DuckDB median (spread) | SQLite / DuckDB |
+|---|---:|---:|---:|
+| Dashboard | 8,412.5 ms (8,257.6–9,212.0) | 39.8 ms (39.2–49.3) | 211.3× |
+| Monthly | 3,100.6 ms (3,056.6–3,183.9) | 46.1 ms (37.1–58.2) | 67.2× |
 
-3. What would `date(r.dome, '1+1 month')` (or `+3 months`) do differently?
+DuckDB was much faster for these large scans. The speedup is greater than the eight-fold estimate based only on CPU core count: storage layout, vectorized execution, and the amount of data read also matter. The monthly query formats a date for every row, so per-row function work takes a larger share of DuckDB's runtime and reduces the ratio. `date_trunc('month', done_on)` avoids some formatting work. These measurements are specific to this dataset, machine, cache state, and query shape.
 
-As every month has different sizes (e.g. January 31 days, February 28/29 days) Sending `+1 month` would not have matching quarter sizes (One quarter would have 90 days while the other would have 92 days)
+A small indexed SQLite lookup is a different workload. Filtering by one `job_id` with a B-tree index can return a handful of rows without scanning two million records. That is where SQLite can beat reading a Parquet file, which has a fixed file and scan setup cost.
 
+## Task 3 — Explain the plan
 
-### Task 2 — Converting to Parquet
-**Verification Check:**
-``` sql
-uv run python -c "import sqlite3; c=sqlite3.connect('Module06a/history.db'); print(c.execute('SELECT COUNT(*), ROUND(SUM(part_price), 2) FROM report_history').fetchone())"bases-portfolio> 
-(2000000, 21000000.0)
-```
-[Insert image here](parquet and sqlite row comparison)
+The captured `EXPLAIN ANALYZE` output is in [`benchmark-results/explain-analyze.txt`](benchmark-results/explain-analyze.txt), with a summary in [`benchmark-results/explain-summary.json`](benchmark-results/explain-summary.json). The monthly plan's `TABLE_SCAN` reads 2,000,000 rows from Parquet and projects only `done_on`, `machine_id`, and `part_price`. The aggregation reduces these to 1,500 month/machine rows. The large scan is the dominant input work; the projection demonstrates column pruning. `EXPLAIN ANALYZE` executes the query and reports actual rows and timings, unlike SQLite's `EXPLAIN QUERY PLAN`, which describes the access strategy.
 
-### Task 3 — The race
+## Task 4 — Transactional boundary
 
-Python Script: [insert python file here](python file link)
+The in-memory test used seven runs of 1,000 inserts/lookups. Median milliseconds:
 
-Result:
-``` sql
-dashboard  sqlite  8779.4 ms [7217.1-9052.5]   duckdb   44.6 ms [42.4-64.6]    196.6x
-monthly    sqlite  3300.6 ms [2647.1-3655.3]   duckdb   40.2 ms [32.2-70.9]     82.2x
-```
+| Workload | SQLite | DuckDB |
+|---|---:|---:|
+| 1,000 individual inserts | 1.8 | 4,998.1 |
+| 1,000 repeated inserts with `executemany` | 1.2 | 4,652.6 |
+| 1,000 point lookups | 2.9 | 1,901.0 |
+| Selective 20-row query | 0.05 | 4.3 |
 
-Pod Discussion: (with Elijh's group )[insert Elijh's prt here]
+The results are in [`benchmark-results/boundary-results.json`](benchmark-results/boundary-results.json). Batching did not close the gap for this specific Python API loop. DuckDB's overhead per small statement made it a poor fit here, while it performed well on large aggregates. Because both databases were in memory, this experiment does not measure durable writes, disk behavior, or concurrent clients.
 
-1. Was the speedup ratio what you predicted? Why is there a massive gap?
+## Task 5 — Workload placement and freshness
 
-We predicted it to speed up by 8 times, s my cpu hs 8 cores, compred t oSLIte wchih only utlizes  core. We ssume both engines scn the sme mount ofdt, nd we ssumed speed scles with CPU core count.
+Keep transactional ingest, constraints, and mutable operational records in SQLite. Use DuckDB to query a Parquet snapshot for month-end and dashboard aggregates. Build the SQLite and Parquet outputs together from one source snapshot, check counts, date bounds, totals, and selected results, then publish the new snapshot. A nightly refresh is a reasonable starting point for month-end reporting; the report should show its snapshot time, and urgent reports should query a fresher source. This introduces duplicated storage, refresh work, monitoring, and an explicit staleness window, but keeps analytical scans away from the operational workload.
 
-Due to column pruning, where DuckDB only reas the needed columns from compressed Paruet insted of full SQlite rows. The row skipping and vectorzied group skipping by Paquet metadata statsitics also contributed to the large increase in speed.
+## Pod discussion — personal guide / peer-review preparation
 
-2. Why is the monthly ratio lower than dashboard (and what happens with date_trunc)?
-In MONTHLY, strftime(done_on, '%Y-%m') formats a date string on every single one of the 2,000,000 rows.
-
-Because DuckDB's Parquet scan is already down to ~5–10 ms, string formatting (strftime) becomes the new CPU bottleneck—shrinking the relative speedup ratio compared to dashboard.
-
-Testing date_trunc('month', done_on): Replacing strftime(done_on, '%Y-%m') with date_trunc('month', done_on) in DuckDB avoids string allocation/formatting and operates purely on integer date arithmetic, cutting DuckDB's monthly runtime roughly in half and widening its lead over SQLite again.
-
-3. What would make SQLite win this race?
-Selective point lookups backed by a B-tree index: If you create an index on job_id or done_on in SQLite (CREATE INDEX idx_done_on ON report_history(done_on);) and filter down to a tiny slice—such as a single job (WHERE job_id = 1042) or one day (WHERE done_on = '2026-02-14')—SQLite jumps straight to those few rows in under 1 ms via B-tree traversal.
-
-DuckDB querying a Parquet file has to open Parquet file metadata/footers and scan row groups, adding fixed startup overhead (~3–10 ms) that loses to an indexed SQLite lookup when only a handful of rows match.
-
-4. Why does the first run differ from subsequent runs?
-OS page cache & engine buffer warm-up: On the very first execution (even within a script), pages from history.db and report_history.parquet must be faulted from SSD/disk into OS RAM, and DuckDB initializes its thread pool and Parquet metadata cache.
-
-Subsequent interleaved runs hit warm RAM pages, eliminating disk I/O latency—which is why race.py discards an untimed warm-up pass and takes the median across odd interleaved runs to filter out background OS jitter.
-
-### Task 4 — Find the transactional boundary:** capture the SQLite/DuckDB workload measurements from `boundary.py`.
-  - [SCREENSHOT PLACEHOLDER: upload `task-4-transactional-boundary.png` here]
-
-### Task 5 — Placement decision:** this is a written decision and discussion evidence, not a required terminal screenshot. Add your completed decision and actual peer/pod discussion below.
-
-- Dashboard: `[generated median, spread, speedup]`
-- Monthly: `[generated median, spread, speedup]`
-- Boundary: `[generated results by transactional workload]`
-- Plan: `[operator and observed input/output rows from the actual DuckDB plan]`
+Jo Marie explained the difference between SQLite and DuckDB, and that the pod discussion was the source of the main takeaways. A useful peer-review point is that an engine should be chosen for its access pattern: DuckDB for large scans and aggregates, SQLite for frequent small writes and point access. We struggled as a pod in separating the effect of columnar storage and vectorized execution from CPU core count, and explaining why the monthly speedup is smaller.
