@@ -1,6 +1,6 @@
-﻿# Reflection 5 — Continuation from Module04 (Working in Class on 11/11/2026)
+# Reflection 5 in Module 4 (Continuation from Module04, working in class on 11/11/2026)
 
-**Session date:** [11/11/2026]
+# Reflection 5 (11/11/2026)
 
 ### Key Take-Away & Advice
 
@@ -31,6 +31,8 @@
 
 ### Help & Extra Work
 
-Sanjay helped me with the indentifying and fixing of the foreign-key settings issue in my new connection. While I helped Sanjay with the understnading of integrity rules and debug issues. There was an instance where we were testing foreign key enformcement, When an orphan row unexpectedly bypassed a foreign-key constraint in a new SQLite terminal session, troubleshooting with Sanjay revealed that `PRAGMA foreign_keys` defaults back to `OFF` per connection—allowing us to re-enable it, remove the invalid row, and verify the constraint blocked the insert. During Pod Study Tasks A and B with Sanjay and Htet helped separate Entity, Referential, and Semantic integrity defects in practice rather than treating them as generic bad data.
-
-**Contributions:** Built and verified `edge.db` with `STRICT` schemas and generated columns (`energy_j`), implemented `trg_vib_alarm` and `trg_reading_audit`, benchmarked 10,000-row ingest latency, and documented read-only (`mode=ro`) access controls.
+- Sanjay helped me identify and fix the foreign-key settings issue in my new SQLite connection.
+- When an orphan row bypassed the constraint, we found that `PRAGMA foreign_keys` defaults to `OFF` in each new connection.
+- We turned foreign-key enforcement back on, removed the invalid row, and verified that SQLite blocked the insert.
+- I helped Sanjay understand the integrity rules and debug related issues.
+- During Pod Study Tasks A and B, Sanjay, Htet, and I identified Entity, Referential, and Semantic integrity defects instead of treating them as generic bad data.
