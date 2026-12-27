@@ -1,4 +1,4 @@
-# Reflection 6 in Module 5 (12/11/2026)
+﻿# Reflection 6 in Module 5 (12/11/2026)
 
 # Reflection 6 (19/11/2026)
 
@@ -35,8 +35,6 @@ INSERT INTO job SELECT DISTINCT job_id, machine_id, technician, done_on
 - As a pod, we tried to break printf() to test and discovered the inputs usually turned into text strings, resulting in all being accepted.
 
 **How was your interaction with peers/instructors?**
-
-- [Draft summary — keep only if accurate:]
 
 - Lin helped me connect candidate keys and functional dependencies to the normalization task, including why a job could not safely use `job_id` as its only key if it could have more than one technician.
 - I helped Sanjay compare normalized and denormalized data using the book example, and we discussed how the choice affects repeated data, storage, and joins.

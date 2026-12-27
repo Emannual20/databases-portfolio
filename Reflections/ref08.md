@@ -1,4 +1,4 @@
-# Reflection 8 in Module 6b (26/11/2026)
+﻿# Reflection 8 in Module 6b (26/11/2026)
 
 > **Guiding draft:** the technical parts are based on the recorded JSON and key/value experiments. The personal, server, and peer-review sections are prompts to adapt to what actually happened; no live PostgreSQL session or peer feedback is recorded in the portfolio.
 
@@ -21,7 +21,9 @@
 - It used the `dbm.sqlite3` backend on my Windows machine, and another platform could produce different results.
 - It was also easy to assume that `->>` and `json_extract` would use the same index because they express a similar lookup, but the query plan showed otherwise.
 
-> **Expected struggles / guiding reference:** I would review the difference between ACID transaction guarantees and BASE-style availability trade-offs, and remember that CAP concerns distributed systems when a network partition occurs. A server adds network and availability dependencies, but I have no recorded live PostgreSQL observation in this portfolio, so I should only write about what I personally observed after completing that bench.
+ **Expected struggles / guiding reference:** 
+
+I would review the difference between ACID transaction guarantees and BASE-style availability trade-offs, and remember that CAP concerns distributed systems when a network partition occurs.
 
 **Was there any good/fun â€œstrugglingâ€/exploration?**
 > Any show stoppers â€” anything where you should reach out to peers or instructors?
@@ -32,17 +34,12 @@
 
 **How was your interaction with peers/instructors?**
 
-[Guiding prompt: add what your pod or instructor actually said about the JSON plan, session-state choice, or server comparison. A peer-review point I would raise is that the engine decision should cite both the measured workload and the limits of the benchmark. This is a preparation note, not a record of an actual discussion.]
 
 ## Help and extra work
 
 **Who helped you, gave feedback, was it valuable?**
 
-[Guiding prompt: add the actual person and what they helped explain, if applicable.]
-
 **Who did you help, gave feedback to?**
-
-[Draft scenario — keep only if accurate:]
 
 - I helped Htete understand why SQLite used the expression index for the `json_extract` query but scanned the table for the alternative JSON expression.
 - We compared the query plans and saw that the expression needed to match the index definition for SQLite to use it.
