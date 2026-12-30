@@ -1,7 +1,7 @@
 ﻿## Sebastian's Databases Portfolio
 
-**Author: Sebastian Soon**
-**University: Hochschule Bielefeld (HSBI)**  
+**Author: Sebastian Soon** </br>
+**University: Hochschule Bielefeld (HSBI)** </br>
 **Program: Mechatronics & Automtion**
 
 ## About this portfolio
@@ -17,7 +17,7 @@ In my team for the final project, I also had the following members:
 - Isa Babayev, [portfolio link](https://github.com/isa-babayev-ibabayev/databases-portfolio/tree/main)
 - <replace these pointy brackets with their full name>, [portfolio link](https://github.com/partner/iot-portfolio)
 
-Our team final project repository is [here](https://github.com/somewhere/final-iot-project)
+Our team final project repository is [Here](https://github.com/Emannual20/Databases-Final-Project-Repository), checkout our MachineX predictive maintenance application. As Mechatronic engineers, we utilized snesor data to determine machine health, and applied constraints to alert techncians when machines required maintenance.
 
 My personal profile and expectations, you can find [here](Module01/README.md#task-personal-profile).
 
@@ -30,7 +30,8 @@ My personal profile and expectations, you can find [here](Module01/README.md#tas
 - [Module 5: Normalization vs. Denormalization](Module05/README.md) · [Reflection 5](Reflections/ref05.md)
 - [Module 6a: The Analytical Engine](Module06a/README.md) · [Reflection 6a](Reflections/ref06.md)
 - [Module 6b: Polyglot Persistence & the Decision](Module06b/README.md) · [Reflection 6b](Reflections/ref07.md)
-- [Reflection 8](Reflections/ref08.md)
+- [Module 7: Fianl Project](Module06b/README.md) · [Reflection 6b](Reflections/ref07.md)
+
 ## Miscellanious
 > Resources:
 > - A nice markdown cheatsheet: https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet
