@@ -15,7 +15,11 @@ Documents my progress of lerning SQL through this Databases Course
 
 In my team for the final project, I also had the following members:
 - Isa Babayev, [portfolio link](https://github.com/isa-babayev-ibabayev/databases-portfolio/tree/main)
-- <replace these pointy brackets with their full name>, [portfolio link](https://github.com/partner/iot-portfolio)
+- Myo Min Lin, [Portfolio link](https://github.com/mmlin801597/databases-portfolio)
+- Htet Naing, [Portfolio link](https://github.com/htetnaing28/database-htetportfolilo)
+- Jonathan Behring, [Portfolio link](https://github.com/Jonathan-T-B/databasesclass)
+- Aron Grudaj, [Portfolio link](https://github.com/AronGrudaj/Databases-Portfolio)
+- Slassi Rayan, [Portfolio link](https://github.com/rayansls/Databases)
 
 Our team final project repository is [Here](https://github.com/Emannual20/Databases-Final-Project-Repository), checkout our MachineX predictive maintenance application. As Mechatronic engineers, we utilized snesor data to determine machine health, and applied constraints to alert techncians when machines required maintenance.
 
