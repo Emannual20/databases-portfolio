@@ -40,9 +40,6 @@ My personal profile and expectations, you can find [here](Module01/README.md#tas
 > Resources:
 > - A nice markdown cheatsheet: https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet
 > - The beginner's guide to git & github: https://www.freecodecamp.org/news/the-beginners-guide-to-git-github/
-> - Slightly longer git-intro tutorial video: https://youtu.be/8Dd7KRpKeaE
-> - If you want to take a class on git and even potentially get certified:
->   https://education.github.com/experiences/foundations_certificate
 
 
 
