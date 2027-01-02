@@ -1,5 +1,4 @@
-Our Project:
-# MachineX — Industrial Intelligence Platform
+# Final Project: MachineX — Industrial Intelligence Platform
 
 HSBI Databases final project (WS 2026/27). **MachineX** is an SQLite database, ten official SQL queries and a web application for the maintenance team of **RICE & SHINE**, a fictional manufacturer of agricultural machinery with five plants in Germany (Düsseldorf, Gütersloh, Bielefeld, Cologne, Frankfurt) and 100 production machines.
 
