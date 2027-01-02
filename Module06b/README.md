@@ -84,7 +84,3 @@ uv run --with duckdb python Module06b/kv_compare.py
 ## Outputs and interpretation
 
 JSON validation and both query plans are written to `results/json-experiment.json` and `results/json-query-plans.txt`. The key/value benchmark writes `results/kv-results.csv` and `.json`, including median/min/max for write, read, total time, and observed storage size. Runs validate every value read back. `shelve` selects a platform-dependent DBM backend, so compare only results recorded with the same operating system and Python build.
-
-## Input still required
-
-The actual PostgreSQL server observations, pod/neighbouring-pod discussion, peer defence, personal choice, and personal reflections must be supplied by the student. This module does not create or edit `Reflections/ref06a.md` or `Reflections/ref06b.md`.
