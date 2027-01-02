@@ -4,7 +4,7 @@ HSBI Databases final project (WS 2026/27). **MachineX** is an SQLite database, t
 
 MachineX loads one year (2015) of hourly sensor readings, errors, failures and maintenance events, detects abnormal conditions, explains which machine a technician should visit first and manages the resulting maintenance work.
 
-![MachineX home page: the factory map of Germany](docs/images/machinex-factory-map.png)
+![MachineX home page: the factory map of Germany](https://github.com/Emannual20/Databases-Final-Project-Repository/blob/main/docs/images/machinex-factory-map.png)
 
 ## Live demonstration
 
